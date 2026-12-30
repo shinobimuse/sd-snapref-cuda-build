@@ -16,7 +16,7 @@ jobs:
           cuda: "12.8.0"
           method: network
       - name: Clone SnapRef fork
-        run: git clone --depth 1 --branch anima-lowmem --recursive https://github.com/sepiablue-ai/stable-diffusion.cpp sdcpp
+        run: git clone --depth 1 --branch anima-lowmem-7 --recursive https://github.com/sepiablue-ai/stable-diffusion.cpp sdcpp
       - name: Configure
         run: cmake -S sdcpp -B sdcpp/build -DCMAKE_BUILD_TYPE=Release -DSD_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DSD_BUILD_EXAMPLES=ON
       - name: Build sd-cli
