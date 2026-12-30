@@ -15,7 +15,7 @@ jobs:
         with:
           cuda: "12.8.0"
           method: network
-          sub-packages: '["nvcc", "cudart-dev"]'
+          sub-packages: '["nvcc", "cudart-dev", "cublas-dev"]'
       - name: Clone SnapRef fork
         run: git clone --depth 1 --branch anima-lowmem --recursive https://github.com/sepiablue-ai/stable-diffusion.cpp sdcpp
       - name: Configure
