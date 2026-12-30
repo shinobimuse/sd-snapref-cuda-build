@@ -1,0 +1,43 @@
+name: build-snapref-cuda
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/build-snapref-cuda.yml"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - name: Install CUDA toolkit
+        uses: Jimver/cuda-toolkit@v0.2.35
+        with:
+          cuda: "12.8.0"
+          method: network
+          sub-packages: '["nvcc", "cudart-dev"]'
+      - name: Clone SnapRef fork
+        run: git clone --depth 1 --branch anima-lowmem --recursive https://github.com/sepiablue-ai/stable-diffusion.cpp sdcpp
+      - name: Configure
+        run: cmake -S sdcpp -B sdcpp/build -DCMAKE_BUILD_TYPE=Release -DSD_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DSD_BUILD_EXAMPLES=ON
+      - name: Build sd-cli
+        run: cmake --build sdcpp/build -j4 --target sd-cli
+      - name: Package
+        run: |
+          ls -l sdcpp/build/bin/
+          tar -czf sd-snapref-cuda75.tar.gz -C sdcpp/build/bin .
+          ls -lh sd-snapref-cuda75.tar.gz
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sd-snapref-cuda75
+          path: sd-snapref-cuda75.tar.gz
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create snapref-cuda75 sd-snapref-cuda75.tar.gz \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "SnapRef CUDA75 build" \
+            --notes "stable-diffusion.cpp anima-lowmem built with CUDA (sm_75, Colab T4)" \
+          || gh release upload snapref-cuda75 sd-snapref-cuda75.tar.gz --repo "$GITHUB_REPOSITORY" --clobber
